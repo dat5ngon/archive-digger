@@ -383,10 +383,19 @@ function addItemToCollection(colId, item) {
 function removeItemFromCollection(colId, identifier) {
     const col = collections.find(c => c.id === colId);
     if (!col) return;
-    col.items = col.items.filter(i => i.identifier !== identifier);
+    const index = col.items.findIndex(i => i.identifier === identifier);
+    if (index === -1) return;
+    const [removed] = col.items.splice(index, 1);
     saveCollections();
     renderCollectionItems(col);
-    showToast('Item removed');
+    showToast('Item removed', { label: 'Undo', onClick: () => {
+        const target = collections.find(c => c.id === colId);
+        if (!target || target.items.some(i => i.identifier === identifier)) return;
+        target.items.splice(Math.min(index, target.items.length), 0, removed);
+        saveCollections();
+        if (currentCollectionId === colId) renderCollectionItems(target);
+        showToast('Item restored');
+    }});
 }
 
 function deleteCurrentCollection() {
@@ -481,13 +490,21 @@ function escapeHtml(str) {
 }
 
 let toastTimeout;
-function showToast(msg) {
+// action: optional { label, onClick } button (e.g. Undo); toasts with an action stay 5s instead of 2.5s
+function showToast(msg, action) {
     let t = document.querySelector('.toast');
     if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
     t.textContent = msg;
+    t.classList.toggle('has-action', !!action);
+    if (action) {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'toast-action'; btn.textContent = action.label;
+        btn.onclick = () => { clearTimeout(toastTimeout); t.classList.remove('show'); action.onClick(); };
+        t.appendChild(btn);
+    }
     t.classList.add('show');
     clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => t.classList.remove('show'), 2500);
+    toastTimeout = setTimeout(() => t.classList.remove('show'), action ? 5000 : 2500);
 }
 
 // ---- Full Page Viewer ----
