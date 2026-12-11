@@ -150,9 +150,9 @@ function getViewableFiles(meta) {
 // Strip HTML tags from a string
 function stripHtml(html) {
     if (!html) return '';
-    const div = document.createElement('div');
-    div.innerHTML = html;
-    return div.textContent || div.innerText || '';
+    // DOMParser builds an inert document: no scripts run and no images load
+    const doc = new DOMParser().parseFromString(String(html), 'text/html');
+    return doc.body.textContent || '';
 }
 
 // Format a date string for display
