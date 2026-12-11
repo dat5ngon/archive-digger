@@ -1213,3 +1213,45 @@ body {
     flex-shrink: 0;
 }
 
+
+/* ── DATCRAFT home button (same in every app) ── */
+.home-btn {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    transition: background 0.2s;
+}
+.home-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.home-btn:focus-visible { outline: 2px solid #4ecdc4; outline-offset: 2px; }
+/* ── Touch and text floor: controls at least 44px, text at least 12px ── */
+.btn, .media-tab, .sort-btn, .result-action-btn, .viewer-meta-collapse-btn, .fullpage-exit-btn,
+.collections-expand-btn, .collection-saved-remove, .file-selector, .quality-select { min-height: 44px; }
+.result-action-btn, .viewer-meta-collapse-btn, .fullpage-exit-btn,
+.collections-expand-btn, .collection-saved-remove, .sort-btn, .media-tab { min-width: 44px; }
+.credit, .sort-label, .sort-btn, .result-meta, .media-badge, .collection-item-count,
+.file-selector-label, .viewer-meta-collapse-btn, .collections-expand-btn,
+.collections-header-right .btn { font-size: 12px; }
+@media (max-width: 600px) {
+    .subtitle { font-size: 12px; }
+}
+
+/* Touch screens have no hover: keep row actions visible (also on keyboard focus) */
+.result-item:focus-within .result-actions,
+.collection-saved-item:focus-within .collection-saved-remove { opacity: 1; }
+@media (hover: none) {
+    .result-actions, .collection-saved-remove { opacity: 1; }
+}
+
+/* Keep the centred title clear of the home button on narrow screens */
+@media (max-width: 500px) {
+    .header { padding-left: 52px; padding-right: 52px; }
+}
