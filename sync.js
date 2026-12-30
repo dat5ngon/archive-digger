@@ -105,6 +105,8 @@ async function syncImportCollections() {
         const current = loadCollections();
         let added = 0, updated = 0;
         for (const imp of imported) {
+            // items.length is rendered as HTML, so only accept a real array
+            imp.items = Array.isArray(imp.items) ? imp.items : [];
             const existing = current.find(c => c.id === imp.id);
             if (existing) {
                 for (const item of (imp.items || [])) {

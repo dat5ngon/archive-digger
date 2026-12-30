@@ -71,6 +71,7 @@ function setupEventListeners() {
     // Viewer
     document.getElementById('closeViewerBtn').addEventListener('click', closeViewer);
     document.getElementById('fullPageBtn').addEventListener('click', toggleFullPage);
+    document.getElementById('fullpageExitBtn').addEventListener('click', toggleFullPage);
     document.getElementById('viewerMetaToggle').addEventListener('click', toggleViewerMeta);
     document.getElementById('metaCollapseBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleViewerMeta(); });
     document.getElementById('addToCollectionBtn').addEventListener('click', () => {
@@ -203,15 +204,16 @@ function createResultElement(item) {
     const dlStr = item.downloads ? formatDownloads(item.downloads) + ' dl' : '';
     const metaParts = [dateStr, dlStr].filter(Boolean).join(' \u00B7 ');
 
-    div.innerHTML = '<img class="result-thumb" src="' + item.thumbnail + '" alt="' + escapeHtml(item.title) + '" loading="lazy" onerror="this.src=\'' + placeholderImage() + '\'">'
+    div.innerHTML = '<img class="result-thumb" src="' + escapeHtml(item.thumbnail) + '" alt="' + escapeHtml(item.title) + '" loading="lazy">'
         + '<div class="result-info">'
         + '<div class="result-title" title="' + escapeHtml(item.title) + '">' + escapeHtml(item.title) + '</div>'
         + '<div class="result-creator" title="' + escapeHtml(item.creator) + '">' + escapeHtml(item.creator) + '</div>'
-        + '<div class="result-meta"><span class="media-badge ' + badgeClass + '">' + badgeLabel + '</span>' + (metaParts ? '<span>' + metaParts + '</span>' : '') + '</div>'
+        + '<div class="result-meta"><span class="media-badge ' + escapeHtml(badgeClass) + '">' + escapeHtml(badgeLabel) + '</span>' + (metaParts ? '<span>' + escapeHtml(metaParts) + '</span>' : '') + '</div>'
         + '</div>'
         + '<div class="result-actions">'
         + '<button class="result-action-btn save-btn" title="Save to collection">&#x2606;</button>'
         + '</div>';
+    setImageFallback(div.querySelector('img'));
 
     // Click to open viewer
     div.addEventListener('click', () => {
@@ -232,6 +234,11 @@ function createResultElement(item) {
 
 function placeholderImage() {
     return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%2316161a' width='64' height='64'/%3E%3Ctext x='32' y='40' text-anchor='middle' fill='%2355556a' font-size='24'%3E%E2%97%87%3C/text%3E%3C/svg%3E";
+}
+
+// Swap in the placeholder once if a thumbnail fails to load
+function setImageFallback(img) {
+    img.addEventListener('error', () => { img.src = placeholderImage(); }, { once: true });
 }
 
 // ---- Collections ----
@@ -310,9 +317,10 @@ function renderCollectionItems(col) {
     col.items.forEach(item => {
         const div = document.createElement('div');
         div.className = 'collection-saved-item';
-        div.innerHTML = '<img class="collection-saved-thumb" src="' + (item.thumbnail || placeholderImage()) + '" alt="" loading="lazy" onerror="this.src=\'' + placeholderImage() + '\'">'
+        div.innerHTML = '<img class="collection-saved-thumb" src="' + escapeHtml(item.thumbnail || placeholderImage()) + '" alt="" loading="lazy">'
             + '<div class="collection-saved-info"><div class="collection-saved-title" title="' + escapeHtml(item.title) + '">' + escapeHtml(item.title) + '</div></div>'
             + '<button class="collection-saved-remove" title="Remove">&#x2715;</button>';
+        setImageFallback(div.querySelector('img'));
         div.addEventListener('click', (e) => {
             if (e.target.closest('.collection-saved-remove')) return;
             // Open this item in the viewer

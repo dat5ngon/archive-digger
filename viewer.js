@@ -17,7 +17,8 @@ async function openViewer(item) {
     // Update metadata
     document.getElementById('viewerTitle').textContent = item.title;
     document.getElementById('viewerCreator').textContent = item.creator || '';
-    document.getElementById('openOnArchiveBtn').href = item.detailUrl;
+    // Built from the identifier: a saved or imported detailUrl could be a javascript: URL
+    document.getElementById('openOnArchiveBtn').href = IA_DETAILS + '/' + encodeURIComponent(item.identifier);
 
     // Show loading
     area.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading...</p></div>';
@@ -86,9 +87,9 @@ function renderViewerDetails(meta) {
     creatorEl.textContent = meta.creator || '';
 
     let details = '';
-    const badge = '<span class="media-badge media-badge-' + meta.mediatype + '">' + (MEDIA_LABELS[meta.mediatype] || meta.mediatype) + '</span>';
+    const badge = '<span class="media-badge media-badge-' + escapeHtml(meta.mediatype) + '">' + escapeHtml(MEDIA_LABELS[meta.mediatype] || meta.mediatype) + '</span>';
     details += '<span class="viewer-detail-item">' + badge + '</span>';
-    if (meta.date) details += '<span class="viewer-detail-item">' + formatArchiveDate(meta.date) + '</span>';
+    if (meta.date) details += '<span class="viewer-detail-item">' + escapeHtml(formatArchiveDate(meta.date)) + '</span>';
     if (meta.downloads) details += '<span class="viewer-detail-item">' + formatDownloads(meta.downloads) + ' downloads</span>';
     if (meta.language) details += '<span class="viewer-detail-item">' + escapeHtml(meta.language) + '</span>';
     if (meta.subject && meta.subject.length > 0) {
@@ -105,7 +106,7 @@ function renderVideoViewer(area, meta) {
     const files = getViewableFiles(meta);
     if (files.length === 0) {
         // Fall back to archive.org embed
-        area.innerHTML = '<iframe src="' + meta.embedUrl + '" allowfullscreen></iframe>';
+        area.innerHTML = '<iframe src="' + escapeHtml(meta.embedUrl) + '" allowfullscreen></iframe>';
         return;
     }
     area.innerHTML = '';
@@ -198,7 +199,7 @@ function renderTextViewer(area, meta) {
 // ---- Software Viewer ----
 function renderSoftwareViewer(area, meta) {
     // Use archive.org's built-in emulator (DOSBox, MAME, etc.)
-    area.innerHTML = '<iframe src="' + meta.embedUrl + '" allowfullscreen></iframe>';
+    area.innerHTML = '<iframe src="' + escapeHtml(meta.embedUrl) + '" allowfullscreen></iframe>';
 }
 
 // ---- Audio Viewer ----
@@ -206,7 +207,7 @@ function renderAudioViewer(area, meta) {
     const files = getViewableFiles(meta);
     area.innerHTML = '';
     if (files.length === 0) {
-        area.innerHTML = '<iframe src="' + meta.embedUrl + '" allowfullscreen></iframe>';
+        area.innerHTML = '<iframe src="' + escapeHtml(meta.embedUrl) + '" allowfullscreen></iframe>';
         return;
     }
     const audioEl = document.createElement('audio');
@@ -243,7 +244,7 @@ function renderFallbackViewer(area, meta) {
     area.innerHTML = '<div class="empty-state">'
         + '<span class="empty-icon">&#x25A1;</span>'
         + '<p>This media type cannot be previewed directly.</p>'
-        + '<a href="' + meta.detailUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open on Internet Archive</a>'
+        + '<a href="' + escapeHtml(meta.detailUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open on Internet Archive</a>'
         + '</div>';
 }
 
